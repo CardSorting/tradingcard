@@ -77,14 +77,13 @@ function App() {
         <div className="relative w-full h-full flex items-center justify-center perspective-[2000px]">
            
            {/* Showcase Rotator Group */}
-           {/* If showcase mode is active, this group handles the constant rotation */}
+           {/* If showcase mode is active, this group handles the constant Y-axis rotation */}
            <div className={`relative flex items-center justify-center transition-all duration-1000 ${
               showcaseMode ? 'scale-75' : 'scale-90 sm:scale-100 xl:scale-110'
            }`} style={{ transformStyle: 'preserve-3d' }}>
               
               {/* Spinning container for showcase mode */}
-              {/* Note: We separate the rotation from the card so the card can still have its own local transforms if needed */}
-              <div className={`${showcaseMode ? 'animate-[spin_20s_linear_infinite]' : ''}`} style={{ transformStyle: 'preserve-3d' }}>
+              <div className={`${showcaseMode ? 'animate-spin-y' : ''}`} style={{ transformStyle: 'preserve-3d' }}>
                   
                   {/* Floating Animation Wrapper */}
                   <div className={`${showcaseMode ? 'animate-[bounce_3s_infinite]' : ''}`} style={{ 

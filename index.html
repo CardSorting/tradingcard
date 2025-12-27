@@ -29,6 +29,15 @@
       ::-webkit-scrollbar-thumb:hover {
         background: #555; 
       }
+      
+      /* 3D Showcase Animations */
+      @keyframes spin-y {
+        from { transform: rotateY(0deg); }
+        to { transform: rotateY(360deg); }
+      }
+      .animate-spin-y {
+        animation: spin-y 20s linear infinite;
+      }
     </style>
   <script type="importmap">
 {

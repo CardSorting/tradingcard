@@ -1,6 +1,6 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { CardData, HoloSettings, Rarity } from '../types';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Zap } from 'lucide-react';
 
 interface HoloCardProps {
   data: CardData;
@@ -155,6 +155,9 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
             : '0 10px 15px -3px rgba(0, 0, 0, 0.5)'
         }}
       >
+        {/* === FRONT FACE LAYERS === */}
+        {/* We wrap front layers in a div to manage visibility if needed, though raw layering works with Z depth */}
+        
         {/* === LAYER 1: Card Base & Background === */}
         <div 
           className={`absolute inset-0 rounded-xl bg-gradient-to-br ${getRarityGradient(data.rarity)} overflow-hidden`}
@@ -175,7 +178,6 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
         </div>
 
         {/* === LAYER 2: Image Container === */}
-        {/* We push this slightly forward in Z-space for depth */}
         <div 
           className="absolute top-[8%] left-[5%] right-[5%] height-[50%] aspect-square rounded-lg overflow-hidden border-2 border-opacity-30 border-white bg-black/50 shadow-inner z-10"
           style={{ transform: 'translateZ(20px)' }}
@@ -194,7 +196,6 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
         </div>
 
         {/* === LAYER 3: Card Content/UI === */}
-        {/* Pushed even further forward */}
         <div 
           className="absolute inset-0 z-20 flex flex-col justify-between p-6 pointer-events-none"
           style={{ transform: 'translateZ(40px)' }}
@@ -243,19 +244,26 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
         </div>
 
         {/* === LAYER 4: The Holo FX Overlays === */}
-        {/* These sit on top of everything but the very edges */}
         <div className="absolute inset-0 rounded-xl overflow-hidden z-30 pointer-events-none">
-            {/* The Rainbow Holo Foil */}
             <div className="absolute inset-0 transition-opacity duration-300" style={foilStyle} />
-            
-            {/* The Glare/Sheen */}
             <div className="absolute inset-0 transition-opacity duration-300" style={glareStyle} />
-            
-            {/* Edge Lighting/Mask */}
             <div className="absolute inset-0" style={maskStyle} />
-            
-            {/* Border overlay */}
             <div className={`absolute inset-0 border-[6px] rounded-xl ${getRarityColor(data.rarity).split(' ')[0]} opacity-80 mix-blend-overlay`} />
+        </div>
+
+        {/* === BACK FACE === */}
+        {/* Rendered at negative Z so it appears behind the card when flipped */}
+        <div 
+          className="absolute inset-0 rounded-xl bg-neutral-900 border-4 border-gray-800 flex items-center justify-center overflow-hidden" 
+          style={{ transform: 'translateZ(-1px) rotateY(180deg)', backfaceVisibility: 'hidden' }}
+        >
+            <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"></div>
+            <div className="absolute inset-4 border border-gray-700/50 rounded-lg flex flex-col items-center justify-center gap-4">
+               <Zap className="w-16 h-16 text-indigo-500/50" />
+               <div className="text-gray-700 font-['Rajdhani'] font-bold text-2xl tracking-widest uppercase">HoloForge</div>
+            </div>
+            {/* Holographic strip on back */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-indigo-500/10 to-transparent" />
         </div>
 
       </div>
