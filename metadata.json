@@ -1,0 +1,5 @@
+{
+  "name": "HoloForge Card Creator",
+  "description": "An interactive holographic trading card generator with real-time 3D tilt effects, customizable foil patterns, and image uploading.",
+  "requestFramePermissions": []
+}

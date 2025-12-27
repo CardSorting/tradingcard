@@ -1,0 +1,232 @@
+import React from 'react';
+import { CardData, CardType, HoloSettings, Rarity } from '../types';
+import { Upload, Sliders, Type, Shield, Sword, Heart, Eye } from 'lucide-react';
+
+interface ControlsProps {
+  data: CardData;
+  settings: HoloSettings;
+  showcaseMode: boolean;
+  onUpdateData: (key: keyof CardData, value: any) => void;
+  onUpdateSettings: (key: keyof HoloSettings, value: any) => void;
+  onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onToggleShowcase: () => void;
+}
+
+const Controls: React.FC<ControlsProps> = ({ 
+  data, 
+  settings, 
+  showcaseMode,
+  onUpdateData, 
+  onUpdateSettings,
+  onImageUpload,
+  onToggleShowcase
+}) => {
+  return (
+    <div className="w-full h-full overflow-y-auto p-6 space-y-8 bg-neutral-900/50 backdrop-blur-sm border-l border-white/10">
+      
+      {/* Header / Mode Switch */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold text-white tracking-wide">Configuration</h2>
+        <button 
+          onClick={onToggleShowcase}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+            showcaseMode 
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow-[0_0_15px_rgba(79,70,229,0.5)]' 
+            : 'bg-gray-800 border-gray-600 text-gray-400 hover:bg-gray-700'
+          }`}
+        >
+          <Eye size={14} />
+          {showcaseMode ? 'Showcase Active' : 'Showcase Mode'}
+        </button>
+      </div>
+
+      <hr className="border-gray-800" />
+
+      {/* Section 1: Image Upload */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
+            <Upload size={16} /> Asset Upload
+        </h3>
+        <div className="relative group">
+            <input 
+                type="file" 
+                accept="image/*" 
+                onChange={onImageUpload}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+            />
+            <div className="border-2 border-dashed border-gray-700 group-hover:border-indigo-500 rounded-lg p-6 text-center transition-colors bg-gray-800/30">
+                <p className="text-sm text-gray-300 group-hover:text-indigo-400 font-medium">
+                    {data.imageSrc ? 'Change Image' : 'Drop Image or Click to Upload'}
+                </p>
+                <p className="text-xs text-gray-600 mt-1">Supports PNG, JPG, WEBP</p>
+            </div>
+        </div>
+      </div>
+
+      <hr className="border-gray-800" />
+
+      {/* Section 2: Card Data */}
+      <div className="space-y-4">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
+            <Type size={16} /> Entity Data
+        </h3>
+        
+        <div>
+            <label className="block text-xs text-gray-500 mb-1">Name</label>
+            <input 
+                type="text" 
+                value={data.name} 
+                onChange={(e) => onUpdateData('name', e.target.value)}
+                className="w-full bg-black/40 border border-gray-700 rounded px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none text-white transition-colors"
+                placeholder="Enter name..."
+            />
+        </div>
+
+        <div>
+            <label className="block text-xs text-gray-500 mb-1">Description</label>
+            <textarea 
+                value={data.description} 
+                onChange={(e) => onUpdateData('description', e.target.value)}
+                className="w-full bg-black/40 border border-gray-700 rounded px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none text-white transition-colors resize-none h-20"
+                placeholder="Enter lore..."
+            />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+            <div>
+                <label className="block text-xs text-gray-500 mb-1">Rarity</label>
+                <select 
+                    value={data.rarity}
+                    onChange={(e) => onUpdateData('rarity', e.target.value)}
+                    className="w-full bg-black/40 border border-gray-700 rounded px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none text-white appearance-none"
+                >
+                    {Object.values(Rarity).map(r => <option key={r} value={r}>{r}</option>)}
+                </select>
+            </div>
+            <div>
+                <label className="block text-xs text-gray-500 mb-1">Type</label>
+                <select 
+                    value={data.type}
+                    onChange={(e) => onUpdateData('type', e.target.value)}
+                    className="w-full bg-black/40 border border-gray-700 rounded px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none text-white appearance-none"
+                >
+                    {Object.values(CardType).map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+            </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+             <div className="relative">
+                <Heart size={12} className="absolute top-2.5 left-2.5 text-gray-500" />
+                <input 
+                    type="number" 
+                    value={data.hp} 
+                    onChange={(e) => onUpdateData('hp', parseInt(e.target.value) || 0)}
+                    className="w-full bg-black/40 border border-gray-700 rounded pl-7 pr-2 py-2 text-sm focus:border-red-500 focus:outline-none text-white text-center"
+                    placeholder="HP"
+                />
+            </div>
+            <div className="relative">
+                <Sword size={12} className="absolute top-2.5 left-2.5 text-gray-500" />
+                <input 
+                    type="number" 
+                    value={data.attack} 
+                    onChange={(e) => onUpdateData('attack', parseInt(e.target.value) || 0)}
+                    className="w-full bg-black/40 border border-gray-700 rounded pl-7 pr-2 py-2 text-sm focus:border-red-500 focus:outline-none text-white text-center"
+                    placeholder="ATK"
+                />
+            </div>
+            <div className="relative">
+                <Shield size={12} className="absolute top-2.5 left-2.5 text-gray-500" />
+                <input 
+                    type="number" 
+                    value={data.defense} 
+                    onChange={(e) => onUpdateData('defense', parseInt(e.target.value) || 0)}
+                    className="w-full bg-black/40 border border-gray-700 rounded pl-7 pr-2 py-2 text-sm focus:border-blue-500 focus:outline-none text-white text-center"
+                    placeholder="DEF"
+                />
+            </div>
+        </div>
+      </div>
+
+      <hr className="border-gray-800" />
+
+      {/* Section 3: Holo Config */}
+      <div className="space-y-4">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
+            <Sliders size={16} /> Holo Settings
+        </h3>
+
+        <div>
+            <div className="flex justify-between mb-1">
+                <label className="text-xs text-gray-500">Tilt Intensity</label>
+                <span className="text-xs text-gray-400">{settings.tiltIntensity.toFixed(1)}</span>
+            </div>
+            <input 
+                type="range" 
+                min="0" 
+                max="30" 
+                step="1"
+                value={settings.tiltIntensity}
+                onChange={(e) => onUpdateSettings('tiltIntensity', parseFloat(e.target.value))}
+                className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+            />
+        </div>
+
+        <div>
+            <div className="flex justify-between mb-1">
+                <label className="text-xs text-gray-500">Foil Opacity</label>
+                <span className="text-xs text-gray-400">{settings.holoOpacity.toFixed(2)}</span>
+            </div>
+            <input 
+                type="range" 
+                min="0" 
+                max="1" 
+                step="0.05"
+                value={settings.holoOpacity}
+                onChange={(e) => onUpdateSettings('holoOpacity', parseFloat(e.target.value))}
+                className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+            />
+        </div>
+
+        <div>
+            <div className="flex justify-between mb-1">
+                <label className="text-xs text-gray-500">Glare Opacity</label>
+                <span className="text-xs text-gray-400">{settings.glareOpacity.toFixed(2)}</span>
+            </div>
+            <input 
+                type="range" 
+                min="0" 
+                max="1" 
+                step="0.05"
+                value={settings.glareOpacity}
+                onChange={(e) => onUpdateSettings('glareOpacity', parseFloat(e.target.value))}
+                className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+            />
+        </div>
+        
+        <div>
+            <label className="block text-xs text-gray-500 mb-2">Foil Pattern</label>
+            <div className="grid grid-cols-3 gap-2">
+                {['diagonal', 'radial', 'sparkles'].map((p) => (
+                    <button
+                        key={p}
+                        onClick={() => onUpdateSettings('pattern', p)}
+                        className={`text-xs py-2 px-1 rounded capitalize transition-all border ${
+                            settings.pattern === p 
+                            ? 'bg-indigo-600 border-indigo-500 text-white' 
+                            : 'bg-gray-800 border-gray-700 text-gray-400 hover:bg-gray-700'
+                        }`}
+                    >
+                        {p}
+                    </button>
+                ))}
+            </div>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default Controls;
