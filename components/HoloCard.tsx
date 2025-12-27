@@ -162,7 +162,7 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
           {/* === LAYER 1: Card Base & Background === */}
           <div 
             className={`absolute inset-0 rounded-xl bg-gradient-to-br ${getRarityGradient(data.rarity)} overflow-hidden`}
-            style={{ transform: 'translateZ(0px)' }}
+            style={{ transform: 'translateZ(0px)', backfaceVisibility: 'hidden' }}
           >
             {/* Subtle noise texture for realism */}
             <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"></div>
@@ -181,7 +181,7 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
           {/* === LAYER 2: Image Container === */}
           <div 
             className="absolute top-[8%] left-[5%] right-[5%] height-[50%] aspect-square rounded-lg overflow-hidden border-2 border-opacity-30 border-white bg-black/50 shadow-inner z-10"
-            style={{ transform: 'translateZ(20px)' }}
+            style={{ transform: 'translateZ(20px)', backfaceVisibility: 'hidden' }}
           >
             {data.imageSrc ? (
               <img 
@@ -199,7 +199,7 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
           {/* === LAYER 3: Card Content/UI === */}
           <div 
             className="absolute inset-0 z-20 flex flex-col justify-between p-6 pointer-events-none"
-            style={{ transform: 'translateZ(40px)' }}
+            style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden' }}
           >
             {/* Header */}
             <div className="flex justify-between items-start mt-2">
@@ -244,8 +244,8 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
             </div>
           </div>
 
-          {/* === LAYER 4: The Holo FX Overlays === */}
-          <div className="absolute inset-0 rounded-xl overflow-hidden z-30 pointer-events-none" style={{ transform: 'translateZ(1px)' }}>
+          {/* === LAYER 4: The Holo FX Overlays (FRONT) === */}
+          <div className="absolute inset-0 rounded-xl overflow-hidden z-30 pointer-events-none" style={{ transform: 'translateZ(1px)', backfaceVisibility: 'hidden' }}>
               <div className="absolute inset-0 transition-opacity duration-300" style={foilStyle} />
               <div className="absolute inset-0 transition-opacity duration-300" style={glareStyle} />
               <div className="absolute inset-0" style={maskStyle} />
@@ -256,20 +256,40 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
         {/* === BACK FACE WRAPPER === */}
         {/* Rendered rotated 180deg, so it is only visible when looking from the back */}
         <div 
-          className="absolute inset-0 rounded-xl bg-neutral-900 border-4 border-gray-800 flex items-center justify-center overflow-hidden" 
+          className="absolute inset-0 rounded-xl bg-neutral-900 overflow-hidden shadow-2xl" 
           style={{ 
-            transform: 'rotateY(180deg)', 
+            transform: 'rotateY(180deg) translateZ(1px)', 
             backfaceVisibility: 'hidden',
-            /* Ensure it has a z-index in the local stacking context equivalent to front if needed, but transform usually handles it */
+            transformStyle: 'preserve-3d'
           }}
         >
-            <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"></div>
-            <div className="absolute inset-4 border border-gray-700/50 rounded-lg flex flex-col items-center justify-center gap-4">
-               <Zap className="w-16 h-16 text-indigo-500/50" />
-               <div className="text-gray-700 font-['Rajdhani'] font-bold text-2xl tracking-widest uppercase">HoloForge</div>
+            {data.backImageSrc ? (
+              <img 
+                src={data.backImageSrc} 
+                alt="Card Back" 
+                className="w-full h-full object-cover" 
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center border-4 border-gray-800 rounded-xl relative">
+                  <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"></div>
+                  <div className="absolute inset-4 border border-gray-700/50 rounded-lg flex flex-col items-center justify-center gap-4">
+                    <Zap className="w-16 h-16 text-indigo-500/50" />
+                    <div className="text-gray-700 font-['Rajdhani'] font-bold text-2xl tracking-widest uppercase">HoloForge</div>
+                  </div>
+                  {/* Default back holographic strip */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-indigo-500/10 to-transparent" />
+              </div>
+            )}
+
+            {/* === BACK FACE HOLO OVERLAYS === */}
+            {/* We duplicate the holo effects here so the back also looks shiny */}
+            <div className="absolute inset-0 z-10 pointer-events-none">
+                 <div className="absolute inset-0 transition-opacity duration-300" style={foilStyle} />
+                 <div className="absolute inset-0 transition-opacity duration-300" style={glareStyle} />
+                 <div className="absolute inset-0" style={maskStyle} />
+                 {/* Optional: Add a subtle border overlay for the back if using default, or general border */}
+                 <div className="absolute inset-0 border-[6px] border-white/10 rounded-xl opacity-50 mix-blend-overlay" />
             </div>
-            {/* Holographic strip on back */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-indigo-500/10 to-transparent" />
         </div>
 
       </div>

@@ -13,7 +13,8 @@ const INITIAL_DATA: CardData = {
   defense: 2800,
   type: CardType.CYBER,
   rarity: Rarity.SECRET,
-  imageSrc: "https://picsum.photos/seed/cyber123/500/500"
+  imageSrc: "https://picsum.photos/seed/cyber123/500/500",
+  backImageSrc: null
 };
 
 const INITIAL_SETTINGS: HoloSettings = {
@@ -44,6 +45,19 @@ function App() {
       reader.onload = (event) => {
         if (typeof event.target?.result === 'string') {
           handleUpdateData('imageSrc', event.target.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleBackImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (typeof event.target?.result === 'string') {
+          handleUpdateData('backImageSrc', event.target.result);
         }
       };
       reader.readAsDataURL(file);
@@ -117,6 +131,7 @@ function App() {
           onUpdateData={handleUpdateData}
           onUpdateSettings={handleUpdateSettings}
           onImageUpload={handleImageUpload}
+          onBackImageUpload={handleBackImageUpload}
           onToggleShowcase={() => setShowcaseMode(!showcaseMode)}
         />
       </aside>

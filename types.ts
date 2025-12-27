@@ -7,6 +7,7 @@ export interface CardData {
   type: CardType;
   rarity: Rarity;
   imageSrc: string | null;
+  backImageSrc?: string | null;
 }
 
 export enum CardType {

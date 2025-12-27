@@ -2,7 +2,7 @@ import React from 'react';
 
 const Pedestal: React.FC = () => {
   return (
-    <div className="absolute top-[85%] left-1/2 -translate-x-1/2 w-[600px] h-[600px] pointer-events-none z-0 flex items-center justify-center perspective-[1000px]"
+    <div className="absolute top-[100%] mt-[-60px] left-1/2 -translate-x-1/2 w-[600px] h-[600px] pointer-events-none z-0 flex items-center justify-center"
          style={{ transformStyle: 'preserve-3d' }}>
       
       {/* 

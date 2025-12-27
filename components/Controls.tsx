@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardData, CardType, HoloSettings, Rarity } from '../types';
-import { Upload, Sliders, Type, Shield, Sword, Heart, Eye } from 'lucide-react';
+import { Upload, Sliders, Type, Shield, Sword, Heart, Eye, Image as ImageIcon } from 'lucide-react';
 
 interface ControlsProps {
   data: CardData;
@@ -9,6 +9,7 @@ interface ControlsProps {
   onUpdateData: (key: keyof CardData, value: any) => void;
   onUpdateSettings: (key: keyof HoloSettings, value: any) => void;
   onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBackImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onToggleShowcase: () => void;
 }
 
@@ -19,6 +20,7 @@ const Controls: React.FC<ControlsProps> = ({
   onUpdateData, 
   onUpdateSettings,
   onImageUpload,
+  onBackImageUpload,
   onToggleShowcase
 }) => {
   return (
@@ -42,23 +44,47 @@ const Controls: React.FC<ControlsProps> = ({
 
       <hr className="border-gray-800" />
 
-      {/* Section 1: Image Upload */}
-      <div className="space-y-3">
+      {/* Section 1: Image Assets */}
+      <div className="space-y-4">
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
-            <Upload size={16} /> Asset Upload
+            <Upload size={16} /> Assets
         </h3>
-        <div className="relative group">
-            <input 
-                type="file" 
-                accept="image/*" 
-                onChange={onImageUpload}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-            />
-            <div className="border-2 border-dashed border-gray-700 group-hover:border-indigo-500 rounded-lg p-6 text-center transition-colors bg-gray-800/30">
-                <p className="text-sm text-gray-300 group-hover:text-indigo-400 font-medium">
-                    {data.imageSrc ? 'Change Image' : 'Drop Image or Click to Upload'}
-                </p>
-                <p className="text-xs text-gray-600 mt-1">Supports PNG, JPG, WEBP</p>
+        
+        {/* Front Image */}
+        <div className="space-y-1">
+            <label className="text-xs text-gray-500 ml-1">Front Art</label>
+            <div className="relative group">
+                <input 
+                    type="file" 
+                    accept="image/*" 
+                    onChange={onImageUpload}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                />
+                <div className="border-2 border-dashed border-gray-700 group-hover:border-indigo-500 rounded-lg p-4 text-center transition-colors bg-gray-800/30 flex items-center justify-center gap-2">
+                    <ImageIcon size={14} className="text-gray-400" />
+                    <p className="text-xs text-gray-300 group-hover:text-indigo-400 font-medium">
+                        {data.imageSrc ? 'Change Art' : 'Upload Art'}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {/* Back Image */}
+        <div className="space-y-1">
+            <label className="text-xs text-gray-500 ml-1">Card Back</label>
+            <div className="relative group">
+                <input 
+                    type="file" 
+                    accept="image/*" 
+                    onChange={onBackImageUpload}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                />
+                <div className="border-2 border-dashed border-gray-700 group-hover:border-indigo-500 rounded-lg p-4 text-center transition-colors bg-gray-800/30 flex items-center justify-center gap-2">
+                     <ImageIcon size={14} className="text-gray-400" />
+                    <p className="text-xs text-gray-300 group-hover:text-indigo-400 font-medium">
+                        {data.backImageSrc ? 'Change Back' : 'Upload Back'}
+                    </p>
+                </div>
             </div>
         </div>
       </div>
