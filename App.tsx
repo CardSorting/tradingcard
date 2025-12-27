@@ -85,10 +85,9 @@ function App() {
               {/* Spinning container for showcase mode */}
               <div className={`${showcaseMode ? 'animate-spin-y' : ''}`} style={{ transformStyle: 'preserve-3d' }}>
                   
-                  {/* Floating Animation Wrapper */}
-                  <div className={`${showcaseMode ? 'animate-[bounce_3s_infinite]' : ''}`} style={{ 
+                  {/* Floating Animation Wrapper (Smoother Float) */}
+                  <div className={`${showcaseMode ? 'animate-float' : ''}`} style={{ 
                       transformStyle: 'preserve-3d',
-                      animationTimingFunction: 'cubic-bezier(0.45, 0, 0.55, 1)' 
                   }}>
                       <HoloCard data={cardData} settings={holoSettings} showcase={showcaseMode} />
                   </div>
