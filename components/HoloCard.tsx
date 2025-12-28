@@ -27,16 +27,19 @@ const HoloCard: React.FC<HoloCardProps> = ({ data, settings, showcase = false })
 
     const animate = (t: number) => {
       const elapsed = t - start;
+      const seconds = elapsed / 1000;
       
-      // Animate cursor in a figure-8 to show off foil gradients
-      const cx = 50 + Math.cos(elapsed * 0.0015) * 40;
-      const cy = 50 + Math.sin(elapsed * 0.002) * 40;
+      // Dynamic Lighting: Move cursor in a fast, chaotic Lissajous pattern
+      // This makes the foil and glare shimmer aggressively as if passing under multiple lights
+      const cx = 50 + Math.cos(seconds * 1.5) * 45;
+      const cy = 50 + Math.sin(seconds * 2.1) * 45;
       setCursor({ x: cx, y: cy });
 
-      // Gentle idle sway
+      // Dynamic Physics: Internal sway independent of the pedestal rotation
+      // This adds a layer of "inertial lag" or floating stabilization to the card itself
       setRotation({ 
-        x: Math.sin(elapsed * 0.001) * 3, 
-        y: Math.cos(elapsed * 0.0012) * 3 
+        x: Math.sin(seconds * 1.1) * 12, // Increased tilt range
+        y: Math.cos(seconds * 0.9) * 15  // Increased tilt range
       });
 
       setIsHovering(true); // Force glare to show

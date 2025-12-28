@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import HoloCard from './components/HoloCard';
 import Controls from './components/Controls';
 import Pedestal from './components/Pedestal';
@@ -29,6 +29,9 @@ function App() {
   const [cardData, setCardData] = useState<CardData>(INITIAL_DATA);
   const [holoSettings, setHoloSettings] = useState<HoloSettings>(INITIAL_SETTINGS);
   const [showcaseMode, setShowcaseMode] = useState(false);
+  
+  // Ref for the rotating container
+  const showcaseRef = useRef<HTMLDivElement>(null);
 
   const handleUpdateData = (key: keyof CardData, value: any) => {
     setCardData(prev => ({ ...prev, [key]: value }));
@@ -64,6 +67,51 @@ function App() {
     }
   };
 
+  // Complex 3D Animation Loop for Showcase Mode
+  useEffect(() => {
+    if (!showcaseMode) {
+      // Reset transform when exiting showcase mode
+      if (showcaseRef.current) {
+        showcaseRef.current.style.transform = '';
+      }
+      return;
+    }
+
+    let frameId: number;
+    const startTime = performance.now();
+
+    const animate = (time: number) => {
+      const t = (time - startTime) / 1000; // seconds
+
+      if (showcaseRef.current) {
+        // 1. Variable Rotation Y (The Turntable)
+        // Linear rotation + Sine wave to create "slow down" and "speed up" moments
+        const rotY = (t * 20) + (Math.sin(t * 0.5) * 20); 
+
+        // 2. Vertical Float (Y-axis translation)
+        // Smooth sine wave
+        const transY = Math.sin(t * 0.8) * 25; 
+
+        // 3. Dynamic Tipping (X and Z axis Rotation)
+        // Simulates imperfection/floating instability
+        const rotX = Math.sin(t * 0.35) * 6;  // Pitch +/- 6 deg
+        const rotZ = Math.cos(t * 0.25) * 4;  // Roll +/- 4 deg
+
+        // 4. Camera Zoom/Breathing (Scale)
+        // Zooms in slightly when the rotation slows down (approx sync with rotY sine)
+        const scale = 1 + (Math.sin(t * 0.4) * 0.08);
+
+        showcaseRef.current.style.transform = 
+          `translate3d(0, ${transY}px, 0) rotateY(${rotY}deg) rotateX(${rotX}deg) rotateZ(${rotZ}deg) scale3d(${scale}, ${scale}, ${scale})`;
+      }
+
+      frameId = requestAnimationFrame(animate);
+    };
+
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, [showcaseMode]);
+
   return (
     <div className="flex flex-col md:flex-row h-screen w-full bg-black overflow-hidden selection:bg-indigo-500 selection:text-white">
       
@@ -91,27 +139,25 @@ function App() {
         <div className="relative w-full h-full flex items-center justify-center perspective-[2000px]">
            
            {/* Showcase Rotator Group */}
-           {/* If showcase mode is active, this group handles the constant Y-axis rotation */}
-           <div className={`relative flex items-center justify-center transition-all duration-1000 ${
-              showcaseMode ? 'scale-75' : 'scale-90 sm:scale-100 xl:scale-110'
-           }`} style={{ transformStyle: 'preserve-3d' }}>
+           {/* Controlled by JS Animation Loop in useEffect */}
+           <div 
+              ref={showcaseRef}
+              className={`relative flex items-center justify-center transition-transform duration-700 ease-out will-change-transform ${
+                 // Initial scale when not in showcase mode
+                 !showcaseMode ? 'scale-90 sm:scale-100 xl:scale-110' : ''
+              }`} 
+              style={{ transformStyle: 'preserve-3d' }}
+           >
               
-              {/* Spinning container for showcase mode */}
-              <div className={`${showcaseMode ? 'animate-spin-y' : ''}`} style={{ transformStyle: 'preserve-3d' }}>
-                  
-                  {/* Floating Animation Wrapper (Smoother Float) */}
-                  <div className={`${showcaseMode ? 'animate-float' : ''}`} style={{ 
-                      transformStyle: 'preserve-3d',
-                  }}>
-                      <HoloCard data={cardData} settings={holoSettings} showcase={showcaseMode} />
-                  </div>
+              {/* Card Container */}
+              <div style={{ transformStyle: 'preserve-3d' }}>
+                  <HoloCard data={cardData} settings={holoSettings} showcase={showcaseMode} />
 
                   {/* Pedestal - Only visible in showcase mode */}
-                  <div className={`transition-opacity duration-700 ${showcaseMode ? 'opacity-100' : 'opacity-0'}`} 
+                  <div className={`transition-opacity duration-1000 delay-200 ${showcaseMode ? 'opacity-100' : 'opacity-0'}`} 
                        style={{ transformStyle: 'preserve-3d' }}>
                       <Pedestal />
                   </div>
-
               </div>
 
            </div>
