@@ -1,11 +1,12 @@
 import React from 'react';
 import { CardData, CardType, HoloSettings, Rarity } from '../types';
-import { Upload, Sliders, Type, Shield, Sword, Eye, Image as ImageIcon, FileJson, Camera } from 'lucide-react';
+import { Upload, Sliders, Type, Shield, Sword, Eye, Image as ImageIcon, FileJson, Camera, Sparkles, Loader2 } from 'lucide-react';
 
 interface ControlsProps {
   data: CardData;
   settings: HoloSettings;
   showcaseMode: boolean;
+  isAnalyzing?: boolean;
   onUpdateData: (key: keyof CardData, value: any) => void;
   onUpdateSettings: (key: keyof HoloSettings, value: any) => void;
   onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -19,6 +20,7 @@ const Controls: React.FC<ControlsProps> = ({
   data, 
   settings, 
   showcaseMode,
+  isAnalyzing = false,
   onUpdateData, 
   onUpdateSettings,
   onImageUpload,
@@ -69,24 +71,41 @@ const Controls: React.FC<ControlsProps> = ({
 
       {/* Section 1: Image Assets */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
-            <Upload size={16} /> Assets
-        </h3>
+        <div className="flex justify-between items-center">
+             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
+                <Upload size={16} /> Assets
+             </h3>
+             {isAnalyzing && (
+                 <div className="flex items-center gap-2 text-xs text-indigo-400 animate-pulse">
+                     <Loader2 size={12} className="animate-spin" />
+                     <span>Analyzing Image...</span>
+                 </div>
+             )}
+        </div>
         
         {/* Front Image */}
         <div className="space-y-1">
-            <label className="text-xs text-gray-500 ml-1">Front Art</label>
+            <label className="text-xs text-gray-500 ml-1">Front Art (Auto-Generates Data)</label>
             <div className="relative group">
                 <input 
                     type="file" 
                     accept="image/*" 
                     onChange={onImageUpload}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    disabled={isAnalyzing}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed"
                 />
-                <div className="border-2 border-dashed border-gray-700 group-hover:border-indigo-500 rounded-lg p-4 text-center transition-colors bg-gray-800/30 flex items-center justify-center gap-2">
-                    <ImageIcon size={14} className="text-gray-400" />
-                    <p className="text-xs text-gray-300 group-hover:text-indigo-400 font-medium">
-                        {data.imageSrc ? 'Change Art' : 'Upload Art'}
+                <div className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors flex items-center justify-center gap-2 ${
+                    isAnalyzing 
+                    ? 'border-indigo-500/50 bg-indigo-900/20' 
+                    : 'border-gray-700 group-hover:border-indigo-500 bg-gray-800/30'
+                }`}>
+                    {isAnalyzing ? (
+                        <Sparkles size={14} className="text-indigo-400 animate-pulse" />
+                    ) : (
+                        <ImageIcon size={14} className="text-gray-400" />
+                    )}
+                    <p className={`text-xs font-medium ${isAnalyzing ? 'text-indigo-300' : 'text-gray-300 group-hover:text-indigo-400'}`}>
+                        {isAnalyzing ? 'Generating Profile...' : (data.imageSrc ? 'Change Art' : 'Upload Art')}
                     </p>
                 </div>
             </div>
@@ -115,7 +134,7 @@ const Controls: React.FC<ControlsProps> = ({
       <hr className="border-gray-800" />
 
       {/* Section 2: Card Data */}
-      <div className="space-y-4">
+      <div className={`space-y-4 transition-opacity duration-300 ${isAnalyzing ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
             <Type size={16} /> Entity Data
         </h3>

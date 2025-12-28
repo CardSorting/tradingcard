@@ -6,6 +6,7 @@ import JsonModal from './components/JsonModal';
 import { CardData, CardType, HoloSettings, Rarity } from './types';
 import { Zap } from 'lucide-react';
 import { toPng } from 'html-to-image';
+import { GoogleGenAI, Type } from "@google/genai";
 
 const INITIAL_DATA: CardData = {
   name: "Neo-Valkyrie",
@@ -31,6 +32,7 @@ function App() {
   const [holoSettings, setHoloSettings] = useState<HoloSettings>(INITIAL_SETTINGS);
   const [showcaseMode, setShowcaseMode] = useState(false);
   const [isJsonModalOpen, setIsJsonModalOpen] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   
   // Ref for the rotating container
   const showcaseRef = useRef<HTMLDivElement>(null);
@@ -46,13 +48,87 @@ function App() {
     setHoloSettings(prev => ({ ...prev, [key]: value }));
   };
 
+  const generateCardDataFromImage = async (base64Image: string) => {
+    setIsAnalyzing(true);
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      
+      // Extract base64 data
+      const match = base64Image.match(/^data:(.+);base64,(.+)$/);
+      if (!match) return;
+      
+      const mimeType = match[1];
+      const data = match[2];
+
+      const prompt = `Analyze this image and create a fictional trading card character profile.
+      Respond with a JSON object.
+      
+      Fields required:
+      - name: Creative character name.
+      - description: 1-2 sentence lore description.
+      - attack: Integer between 100 and 5000.
+      - defense: Integer between 100 and 5000.
+      - type: Must be exactly one of: ${Object.values(CardType).join(', ')}.
+      - rarity: Must be exactly one of: ${Object.values(Rarity).join(', ')}.
+      
+      Base the stats and type on the visual characteristics of the image.`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3-flash-preview',
+        contents: {
+          parts: [
+            { inlineData: { mimeType, data } },
+            { text: prompt }
+          ]
+        },
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING },
+              description: { type: Type.STRING },
+              attack: { type: Type.INTEGER },
+              defense: { type: Type.INTEGER },
+              type: { type: Type.STRING },
+              rarity: { type: Type.STRING }
+            },
+            required: ["name", "description", "attack", "defense", "type", "rarity"]
+          }
+        }
+      });
+
+      const json = JSON.parse(response.text || "{}");
+      
+      if (json.name) {
+        setCardData(prev => ({
+          ...prev,
+          name: json.name,
+          description: json.description,
+          attack: json.attack,
+          defense: json.defense,
+          type: Object.values(CardType).includes(json.type) ? json.type : prev.type,
+          rarity: Object.values(Rarity).includes(json.rarity) ? json.rarity : prev.rarity,
+        }));
+      }
+
+    } catch (error) {
+      console.error("AI Analysis failed:", error);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = (event) => {
         if (typeof event.target?.result === 'string') {
-          handleUpdateData('imageSrc', event.target.result);
+          const result = event.target.result;
+          handleUpdateData('imageSrc', result);
+          // Trigger AI analysis
+          generateCardDataFromImage(result);
         }
       };
       reader.readAsDataURL(file);
@@ -161,9 +237,9 @@ function App() {
         <div className="absolute top-6 left-8 z-10 pointer-events-none">
            <div className="flex items-center gap-2 text-white/80">
               <Zap className="text-indigo-500 fill-indigo-500" />
-              <h1 className="text-2xl font-bold tracking-tight font-['Rajdhani'] uppercase"></h1>
+              <h1 className="text-2xl font-bold tracking-tight font-['Rajdhani'] uppercase">HoloForge</h1>
            </div>
-           <p className="text-xs text-gray-500 mt-1 ml-1"></p>
+           <p className="text-xs text-gray-500 mt-1 ml-1">v1.0.0 // Interactive Card System</p>
         </div>
 
         {/* 3D Scene Viewport */}
@@ -208,6 +284,7 @@ function App() {
           data={cardData} 
           settings={holoSettings} 
           showcaseMode={showcaseMode}
+          isAnalyzing={isAnalyzing}
           onUpdateData={handleUpdateData}
           onUpdateSettings={handleUpdateSettings}
           onImageUpload={handleImageUpload}
