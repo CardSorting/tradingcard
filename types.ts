@@ -1,6 +1,5 @@
 export interface CardData {
   name: string;
-  hp: number;
   attack: number;
   defense: number;
   description: string;
@@ -16,6 +15,12 @@ export enum CardType {
   COSMIC = 'Cosmic',
   ARCANE = 'Arcane',
   FIRE = 'Fire',
+  WATER = 'Water',
+  EARTH = 'Earth',
+  ELECTRIC = 'Electric',
+  LIGHT = 'Light',
+  DARK = 'Dark',
+  DRAGON = 'Dragon',
 }
 
 export enum Rarity {

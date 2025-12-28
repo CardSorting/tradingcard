@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardData, CardType, HoloSettings, Rarity } from '../types';
-import { Upload, Sliders, Type, Shield, Sword, Heart, Eye, Image as ImageIcon, FileJson, Camera } from 'lucide-react';
+import { Upload, Sliders, Type, Shield, Sword, Eye, Image as ImageIcon, FileJson, Camera } from 'lucide-react';
 
 interface ControlsProps {
   data: CardData;
@@ -164,17 +164,7 @@ const Controls: React.FC<ControlsProps> = ({
             </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-             <div className="relative">
-                <Heart size={12} className="absolute top-2.5 left-2.5 text-gray-500" />
-                <input 
-                    type="number" 
-                    value={data.hp} 
-                    onChange={(e) => onUpdateData('hp', parseInt(e.target.value) || 0)}
-                    className="w-full bg-black/40 border border-gray-700 rounded pl-7 pr-2 py-2 text-sm focus:border-red-500 focus:outline-none text-white text-center"
-                    placeholder="HP"
-                />
-            </div>
+        <div className="grid grid-cols-2 gap-3">
             <div className="relative">
                 <Sword size={12} className="absolute top-2.5 left-2.5 text-gray-500" />
                 <input 

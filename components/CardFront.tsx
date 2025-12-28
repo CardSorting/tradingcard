@@ -1,7 +1,22 @@
 import React from 'react';
-import { CardData } from '../types';
-import { Sparkles } from 'lucide-react';
-import { getRarityColor, getRarityGradient } from '../utils/cardHelpers';
+import { CardData, CardType } from '../types';
+import { 
+  Sparkles, 
+  Flame, 
+  Droplets, 
+  Zap, 
+  Mountain, 
+  Cpu, 
+  Leaf, 
+  Moon, 
+  Sun, 
+  Wand2, 
+  Orbit,
+  Ghost,
+  Sword,
+  Shield
+} from 'lucide-react';
+import { getRarityColor, getTypeTheme } from '../utils/cardHelpers';
 
 interface CardFrontProps {
   data: CardData;
@@ -10,13 +25,33 @@ interface CardFrontProps {
   maskStyle: React.CSSProperties;
 }
 
+const getAttributeIcon = (type: CardType) => {
+  switch (type) {
+    case CardType.FIRE: return <Flame size={16} />;
+    case CardType.WATER: return <Droplets size={16} />;
+    case CardType.ELECTRIC: return <Zap size={16} />;
+    case CardType.EARTH: return <Mountain size={16} />;
+    case CardType.NATURE: return <Leaf size={16} />;
+    case CardType.CYBER: return <Cpu size={16} />;
+    case CardType.DARK: return <Moon size={16} />;
+    case CardType.LIGHT: return <Sun size={16} />;
+    case CardType.ARCANE: return <Wand2 size={16} />;
+    case CardType.COSMIC: return <Orbit size={16} />;
+    case CardType.DRAGON: return <Ghost size={16} />; // Using Ghost for now as generic 'monster' or Dragon if available
+    default: return <Sparkles size={16} />;
+  }
+};
+
 const CardFront: React.FC<CardFrontProps> = ({ data, foilStyle, glareStyle, maskStyle }) => {
+  const theme = getTypeTheme(data.type);
+  const rarityBorder = getRarityColor(data.rarity); // e.g. "border-amber-400 text-amber-400"
+
   return (
     <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transformStyle: 'preserve-3d' }}>
       
-      {/* === LAYER 1: Card Base & Background === */}
+      {/* === LAYER 1: Card Base & Background (Attribute Driven) === */}
       <div 
-        className={`absolute inset-0 rounded-xl bg-gradient-to-br ${getRarityGradient(data.rarity)} overflow-hidden`}
+        className={`absolute inset-0 rounded-xl bg-gradient-to-br ${theme.gradient} overflow-hidden`}
         style={{ transform: 'translateZ(0px)', backfaceVisibility: 'hidden' }}
       >
         {/* Subtle noise texture for realism */}
@@ -26,16 +61,21 @@ const CardFront: React.FC<CardFrontProps> = ({ data, foilStyle, glareStyle, mask
         <div className="absolute inset-0 opacity-10">
           <svg width="100%" height="100%">
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1"/>
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="1" className={theme.text}/>
             </pattern>
             <rect width="100%" height="100%" fill="url(#grid)" />
           </svg>
         </div>
+        
+        {/* Attribute Glow Orb (Bottom Right) */}
+        <div className={`absolute -bottom-20 -right-20 w-64 h-64 rounded-full blur-[80px] opacity-40 ${theme.accent}`} />
+        {/* Attribute Glow Orb (Top Left) */}
+        <div className={`absolute -top-20 -left-20 w-64 h-64 rounded-full blur-[80px] opacity-20 ${theme.accent}`} />
       </div>
 
-      {/* === LAYER 2: Image Container === */}
+      {/* === LAYER 2: Image Container (Attribute Frame) === */}
       <div 
-        className="absolute top-[8%] left-[5%] right-[5%] height-[50%] aspect-square rounded-lg overflow-hidden border-2 border-opacity-30 border-white bg-black/50 shadow-inner z-10"
+        className={`absolute top-[8%] left-[5%] right-[5%] aspect-square rounded-lg overflow-hidden border-2 border-opacity-60 bg-black/50 shadow-inner z-10 ${theme.border}`}
         style={{ transform: 'translateZ(20px)', backfaceVisibility: 'hidden' }}
       >
         {data.imageSrc ? (
@@ -57,44 +97,62 @@ const CardFront: React.FC<CardFrontProps> = ({ data, foilStyle, glareStyle, mask
         style={{ transform: 'translateZ(40px)', backfaceVisibility: 'hidden' }}
       >
         {/* Header */}
-        <div className="flex justify-between items-start mt-2">
-          <h2 className={`text-xl font-bold font-['Rajdhani'] uppercase tracking-wider text-white drop-shadow-md`}>
+        <div className="flex justify-between items-start mt-1">
+          <h2 className={`text-xl font-bold font-['Rajdhani'] uppercase tracking-wider drop-shadow-md text-white`}>
             {data.name || 'Unknown Entity'}
           </h2>
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center border ${getRarityColor(data.rarity)} bg-black/60 backdrop-blur-sm`}>
-            <span className="text-xs font-bold">{data.hp}</span>
+          
+          {/* Attribute Icon Badge */}
+          <div className={`flex items-center gap-1 px-2 py-1 rounded-full border bg-black/40 backdrop-blur-sm ${theme.border} ${theme.text} shadow-lg`}>
+             {getAttributeIcon(data.type)}
+             <span className="text-[10px] font-bold uppercase tracking-wider">{data.type}</span>
           </div>
         </div>
 
         {/* Stats Box */}
         <div className="mt-auto">
-           <div className={`p-3 rounded-lg border ${getRarityColor(data.rarity)} bg-black/60 backdrop-blur-md mb-2`}>
-              <div className="flex justify-between text-xs text-gray-300 uppercase tracking-widest mb-1">
-                  <span>Type</span>
-                  <span className={getRarityColor(data.rarity).split(' ')[1]}>{data.type}</span>
+           {/* Description Box with Attribute Border */}
+           <div className={`relative p-3 rounded-lg border bg-black/70 backdrop-blur-md mb-2 overflow-hidden ${theme.border}`}>
+              {/* Corner Accents */}
+              <div className={`absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 ${theme.border}`} />
+              <div className={`absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 ${theme.border}`} />
+              <div className={`absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 ${theme.border}`} />
+              <div className={`absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 ${theme.border}`} />
+
+              <div className="flex justify-between text-xs uppercase tracking-widest mb-1 items-center">
+                  <span className="text-gray-400">Class</span>
+                  <span className={`${theme.text} font-bold`}>{data.rarity}</span>
               </div>
-              <div className="h-[1px] w-full bg-white/20 mb-2"></div>
-              <p className="text-[10px] leading-relaxed text-gray-200 min-h-[40px]">
+              <div className={`h-[1px] w-full mb-2 opacity-30 ${theme.accent}`}></div>
+              <p className="text-[10px] leading-relaxed text-gray-200 min-h-[40px] font-medium">
                 {data.description || 'No description provided for this entity.'}
               </p>
            </div>
 
+           {/* Stats Grid */}
            <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="bg-red-900/40 border border-red-500/30 rounded py-1">
-                  <span className="text-[10px] text-red-200 block uppercase">ATK</span>
-                  <span className="font-bold text-white">{data.attack}</span>
+              <div className={`bg-neutral-900/60 border border-gray-700 rounded py-1 flex flex-col items-center justify-center`}>
+                   <div className="flex items-center gap-1 mb-0.5 opacity-90">
+                      <Sword size={10} className="text-orange-400 fill-orange-400/20" />
+                      <span className="text-[8px] text-gray-400 block uppercase tracking-wider font-semibold">ATK</span>
+                  </div>
+                  <span className="font-bold text-white text-xs font-['Rajdhani']">{data.attack}</span>
               </div>
-              <div className="bg-blue-900/40 border border-blue-500/30 rounded py-1">
-                  <span className="text-[10px] text-blue-200 block uppercase">DEF</span>
-                  <span className="font-bold text-white">{data.defense}</span>
+              <div className={`bg-neutral-900/60 border border-gray-700 rounded py-1 flex flex-col items-center justify-center`}>
+                   <div className="flex items-center gap-1 mb-0.5 opacity-90">
+                      <Shield size={10} className="text-blue-400 fill-blue-400/20" />
+                      <span className="text-[8px] text-gray-400 block uppercase tracking-wider font-semibold">DEF</span>
+                  </div>
+                  <span className="font-bold text-white text-xs font-['Rajdhani']">{data.defense}</span>
               </div>
            </div>
 
-           <div className="mt-3 flex justify-between items-center px-1">
-              <span className={`text-[9px] uppercase tracking-[0.2em] ${getRarityColor(data.rarity).split(' ')[1]}`}>
-                  {data.rarity}
+           {/* ID Footer */}
+           <div className="mt-2 flex justify-between items-center px-1">
+              <span className={`text-[8px] uppercase tracking-[0.2em] opacity-60`}>
+                  Serial No.
               </span>
-              <span className="text-[8px] text-gray-500">ID: 8X-2921</span>
+              <span className="text-[8px] text-gray-500 font-mono">8X-2921-Ω</span>
            </div>
         </div>
       </div>
@@ -104,7 +162,10 @@ const CardFront: React.FC<CardFrontProps> = ({ data, foilStyle, glareStyle, mask
           <div className="absolute inset-0 transition-opacity duration-300" style={foilStyle} />
           <div className="absolute inset-0 transition-opacity duration-300" style={glareStyle} />
           <div className="absolute inset-0" style={maskStyle} />
-          <div className={`absolute inset-0 border-[6px] rounded-xl ${getRarityColor(data.rarity).split(' ')[0]} opacity-80 mix-blend-overlay`} />
+          {/* Outer Frame Border - Attribute Based now instead of Rarity */}
+          <div className={`absolute inset-0 border-[8px] rounded-xl ${theme.border} opacity-50 mix-blend-overlay`} />
+          {/* Inner Thin Border for detail */}
+          <div className="absolute inset-[6px] border-[1px] rounded-lg border-white/20 opacity-50" />
       </div>
     </div>
   );

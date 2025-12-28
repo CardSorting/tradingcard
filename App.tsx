@@ -10,7 +10,6 @@ import { toPng } from 'html-to-image';
 const INITIAL_DATA: CardData = {
   name: "Neo-Valkyrie",
   description: "A cybernetic warrior forged in the digital void. She commands the flow of data streams to obliterate firewalls.",
-  hp: 4200,
   attack: 3100,
   defense: 2800,
   type: CardType.CYBER,
