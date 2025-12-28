@@ -161,9 +161,9 @@ function App() {
         <div className="absolute top-6 left-8 z-10 pointer-events-none">
            <div className="flex items-center gap-2 text-white/80">
               <Zap className="text-indigo-500 fill-indigo-500" />
-              <h1 className="text-2xl font-bold tracking-tight font-['Rajdhani'] uppercase">HoloForge</h1>
+              <h1 className="text-2xl font-bold tracking-tight font-['Rajdhani'] uppercase"></h1>
            </div>
-           <p className="text-xs text-gray-500 mt-1 ml-1">v1.0.0 // Interactive Card System</p>
+           <p className="text-xs text-gray-500 mt-1 ml-1"></p>
         </div>
 
         {/* 3D Scene Viewport */}
