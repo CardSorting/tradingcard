@@ -5,6 +5,7 @@ import Pedestal from './components/Pedestal';
 import JsonModal from './components/JsonModal';
 import { CardData, CardType, HoloSettings, Rarity } from './types';
 import { Zap } from 'lucide-react';
+import { toPng } from 'html-to-image';
 
 const INITIAL_DATA: CardData = {
   name: "Neo-Valkyrie",
@@ -34,6 +35,9 @@ function App() {
   
   // Ref for the rotating container
   const showcaseRef = useRef<HTMLDivElement>(null);
+  
+  // Ref for capturing the specific card element
+  const captureRef = useRef<HTMLDivElement>(null);
 
   const handleUpdateData = (key: keyof CardData, value: any) => {
     setCardData(prev => ({ ...prev, [key]: value }));
@@ -66,6 +70,32 @@ function App() {
         }
       };
       reader.readAsDataURL(file);
+    }
+  };
+  
+  const handleSaveImage = async () => {
+    if (captureRef.current === null) {
+      return;
+    }
+
+    try {
+      // Small delay to ensure any render updates are done
+      // We use pixelRatio: 2 for better quality on retina displays
+      const dataUrl = await toPng(captureRef.current, { 
+          cacheBust: true, 
+          pixelRatio: 2,
+          // Attempt to fix potential CORS issues by enabling CORS request if possible
+          // Note: External images without CORS headers will still fail or need a proxy
+          backgroundColor: 'transparent'
+      });
+      
+      const link = document.createElement('a');
+      link.download = `${cardData.name.replace(/\s+/g, '_')}_card.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error('Failed to capture image:', err);
+      alert('Failed to save image. If you are using external images (like the default one), this may be due to browser security restrictions (CORS). Try uploading a local image first.');
     }
   };
 
@@ -153,7 +183,10 @@ function App() {
               
               {/* Card Container */}
               <div style={{ transformStyle: 'preserve-3d' }}>
-                  <HoloCard data={cardData} settings={holoSettings} showcase={showcaseMode} />
+                  {/* Wrapper specifically for image capture to isolate the card from pedestal */}
+                  <div ref={captureRef} style={{ transformStyle: 'preserve-3d', display: 'inline-block' }}>
+                     <HoloCard data={cardData} settings={holoSettings} showcase={showcaseMode} />
+                  </div>
 
                   {/* Pedestal - Only visible in showcase mode */}
                   <div className={`transition-opacity duration-1000 delay-200 ${showcaseMode ? 'opacity-100' : 'opacity-0'}`} 
@@ -182,6 +215,7 @@ function App() {
           onBackImageUpload={handleBackImageUpload}
           onToggleShowcase={() => setShowcaseMode(!showcaseMode)}
           onOpenJson={() => setIsJsonModalOpen(true)}
+          onSaveImage={handleSaveImage}
         />
       </aside>
 

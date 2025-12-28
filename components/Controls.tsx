@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardData, CardType, HoloSettings, Rarity } from '../types';
-import { Upload, Sliders, Type, Shield, Sword, Heart, Eye, Image as ImageIcon, FileJson } from 'lucide-react';
+import { Upload, Sliders, Type, Shield, Sword, Heart, Eye, Image as ImageIcon, FileJson, Camera } from 'lucide-react';
 
 interface ControlsProps {
   data: CardData;
@@ -12,6 +12,7 @@ interface ControlsProps {
   onBackImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onToggleShowcase: () => void;
   onOpenJson: () => void;
+  onSaveImage: () => void;
 }
 
 const Controls: React.FC<ControlsProps> = ({ 
@@ -23,7 +24,8 @@ const Controls: React.FC<ControlsProps> = ({
   onImageUpload,
   onBackImageUpload,
   onToggleShowcase,
-  onOpenJson
+  onOpenJson,
+  onSaveImage
 }) => {
   return (
     <div className="w-full h-full overflow-y-auto p-6 space-y-8 bg-neutral-900/50 backdrop-blur-sm border-l border-white/10">
@@ -32,6 +34,15 @@ const Controls: React.FC<ControlsProps> = ({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-white tracking-wide mr-auto">Configuration</h2>
         
+        <button 
+          onClick={onSaveImage}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-800 border border-gray-600 text-gray-400 hover:bg-gray-700 hover:text-white transition-all group"
+          title="Save as PNG"
+        >
+          <Camera size={14} className="group-hover:text-emerald-400 transition-colors" />
+          <span className="hidden sm:inline">PNG</span>
+        </button>
+
         <button 
           onClick={onOpenJson}
           className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-800 border border-gray-600 text-gray-400 hover:bg-gray-700 hover:text-white transition-all group"
