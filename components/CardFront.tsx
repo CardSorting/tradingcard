@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { CardData, CardType } from '../types';
 import { 
   Sparkles, 
@@ -45,6 +45,24 @@ const getAttributeIcon = (type: CardType) => {
 const CardFront: React.FC<CardFrontProps> = ({ data, foilStyle, glareStyle, maskStyle }) => {
   const theme = getTypeTheme(data.type);
   const rarityBorder = getRarityColor(data.rarity); // e.g. "border-amber-400 text-amber-400"
+  
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Ensure video playback robustness
+  useEffect(() => {
+    if (videoRef.current && data.videoSrc) {
+      // Force mute to ensure autoplay works in all browsers
+      videoRef.current.muted = true;
+      videoRef.current.defaultMuted = true;
+      
+      const playPromise = videoRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.warn("Video autoplay prevented:", error);
+        });
+      }
+    }
+  }, [data.videoSrc]);
 
   return (
     <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transformStyle: 'preserve-3d' }}>
@@ -78,11 +96,23 @@ const CardFront: React.FC<CardFrontProps> = ({ data, foilStyle, glareStyle, mask
         className={`absolute top-[8%] left-[5%] right-[5%] aspect-square rounded-lg overflow-hidden border-2 border-opacity-60 bg-black/50 shadow-inner z-10 ${theme.border}`}
         style={{ transform: 'translateZ(20px)', backfaceVisibility: 'hidden' }}
       >
-        {data.imageSrc ? (
+        {data.videoSrc ? (
+          <video 
+            ref={videoRef}
+            key={data.videoSrc} // Force remount when source changes to ensure clean state
+            src={data.videoSrc} 
+            className="w-full h-full object-cover pointer-events-none"
+            autoPlay 
+            loop 
+            muted 
+            playsInline
+            controls={false}
+          />
+        ) : data.imageSrc ? (
           <img 
             src={data.imageSrc} 
             alt="Card Art" 
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover pointer-events-none"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-500 bg-gray-900">

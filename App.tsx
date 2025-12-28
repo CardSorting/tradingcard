@@ -16,6 +16,7 @@ const INITIAL_DATA: CardData = {
   type: CardType.CYBER,
   rarity: Rarity.SECRET,
   imageSrc: "https://picsum.photos/seed/cyber123/500/500",
+  videoSrc: null,
   backImageSrc: null
 };
 
@@ -129,6 +130,19 @@ function App() {
           handleUpdateData('imageSrc', result);
           // Trigger AI analysis
           generateCardDataFromImage(result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (typeof event.target?.result === 'string') {
+          handleUpdateData('videoSrc', event.target.result);
         }
       };
       reader.readAsDataURL(file);
@@ -288,6 +302,7 @@ function App() {
           onUpdateData={handleUpdateData}
           onUpdateSettings={handleUpdateSettings}
           onImageUpload={handleImageUpload}
+          onVideoUpload={handleVideoUpload}
           onBackImageUpload={handleBackImageUpload}
           onToggleShowcase={() => setShowcaseMode(!showcaseMode)}
           onOpenJson={() => setIsJsonModalOpen(true)}

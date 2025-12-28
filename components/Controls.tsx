@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardData, CardType, HoloSettings, Rarity } from '../types';
-import { Upload, Sliders, Type, Shield, Sword, Eye, Image as ImageIcon, FileJson, Camera, Sparkles, Loader2 } from 'lucide-react';
+import { Upload, Sliders, Type, Shield, Sword, Eye, Image as ImageIcon, FileJson, Camera, Sparkles, Loader2, Film } from 'lucide-react';
 
 interface ControlsProps {
   data: CardData;
@@ -10,6 +10,7 @@ interface ControlsProps {
   onUpdateData: (key: keyof CardData, value: any) => void;
   onUpdateSettings: (key: keyof HoloSettings, value: any) => void;
   onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onVideoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBackImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onToggleShowcase: () => void;
   onOpenJson: () => void;
@@ -24,6 +25,7 @@ const Controls: React.FC<ControlsProps> = ({
   onUpdateData, 
   onUpdateSettings,
   onImageUpload,
+  onVideoUpload,
   onBackImageUpload,
   onToggleShowcase,
   onOpenJson,
@@ -83,32 +85,55 @@ const Controls: React.FC<ControlsProps> = ({
              )}
         </div>
         
-        {/* Front Image */}
-        <div className="space-y-1">
-            <label className="text-xs text-gray-500 ml-1">Front Art (Auto-Generates Data)</label>
-            <div className="relative group">
-                <input 
-                    type="file" 
-                    accept="image/*" 
-                    onChange={onImageUpload}
-                    disabled={isAnalyzing}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed"
-                />
-                <div className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors flex items-center justify-center gap-2 ${
-                    isAnalyzing 
-                    ? 'border-indigo-500/50 bg-indigo-900/20' 
-                    : 'border-gray-700 group-hover:border-indigo-500 bg-gray-800/30'
-                }`}>
-                    {isAnalyzing ? (
-                        <Sparkles size={14} className="text-indigo-400 animate-pulse" />
-                    ) : (
-                        <ImageIcon size={14} className="text-gray-400" />
-                    )}
-                    <p className={`text-xs font-medium ${isAnalyzing ? 'text-indigo-300' : 'text-gray-300 group-hover:text-indigo-400'}`}>
-                        {isAnalyzing ? 'Generating Profile...' : (data.imageSrc ? 'Change Art' : 'Upload Art')}
-                    </p>
-                </div>
-            </div>
+        {/* Front Art Grid */}
+        <div className="grid grid-cols-2 gap-3">
+          {/* Static Image */}
+          <div className="space-y-1">
+              <label className="text-xs text-gray-500 ml-1">Static Art (AI)</label>
+              <div className="relative group h-24">
+                  <input 
+                      type="file" 
+                      accept="image/*" 
+                      onChange={onImageUpload}
+                      disabled={isAnalyzing}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed"
+                  />
+                  <div className={`h-full border-2 border-dashed rounded-lg p-2 text-center transition-colors flex flex-col items-center justify-center gap-2 ${
+                      isAnalyzing 
+                      ? 'border-indigo-500/50 bg-indigo-900/20' 
+                      : 'border-gray-700 group-hover:border-indigo-500 bg-gray-800/30'
+                  }`}>
+                      {isAnalyzing ? (
+                          <Sparkles size={14} className="text-indigo-400 animate-pulse" />
+                      ) : (
+                          <ImageIcon size={14} className="text-gray-400" />
+                      )}
+                      <p className={`text-[10px] font-medium leading-tight ${isAnalyzing ? 'text-indigo-300' : 'text-gray-300 group-hover:text-indigo-400'}`}>
+                          {isAnalyzing ? 'Analyzing...' : 'Image'}
+                      </p>
+                  </div>
+              </div>
+          </div>
+
+          {/* Video Input */}
+          <div className="space-y-1">
+              <label className="text-xs text-gray-500 ml-1">Motion Art</label>
+              <div className="relative group h-24">
+                  <input 
+                      type="file" 
+                      accept="video/*" 
+                      onChange={onVideoUpload}
+                      disabled={isAnalyzing}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed"
+                  />
+                  <div className="h-full border-2 border-dashed border-gray-700 group-hover:border-indigo-500 rounded-lg p-2 text-center transition-colors bg-gray-800/30 flex flex-col items-center justify-center gap-2">
+                      <Film size={14} className="text-gray-400" />
+                      <p className="text-[10px] text-gray-300 group-hover:text-indigo-400 font-medium leading-tight">
+                          {data.videoSrc ? 'Replace Video' : 'Video MP4'}
+                      </p>
+                  </div>
+              </div>
+          </div>
         </div>
 
         {/* Back Image */}

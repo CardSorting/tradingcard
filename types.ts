@@ -6,6 +6,7 @@ export interface CardData {
   type: CardType;
   rarity: Rarity;
   imageSrc: string | null;
+  videoSrc?: string | null;
   backImageSrc?: string | null;
 }
 
