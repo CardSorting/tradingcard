@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import HoloCard from './components/HoloCard';
 import Controls from './components/Controls';
 import Pedestal from './components/Pedestal';
+import JsonModal from './components/JsonModal';
 import { CardData, CardType, HoloSettings, Rarity } from './types';
 import { Zap } from 'lucide-react';
 
@@ -29,6 +30,7 @@ function App() {
   const [cardData, setCardData] = useState<CardData>(INITIAL_DATA);
   const [holoSettings, setHoloSettings] = useState<HoloSettings>(INITIAL_SETTINGS);
   const [showcaseMode, setShowcaseMode] = useState(false);
+  const [isJsonModalOpen, setIsJsonModalOpen] = useState(false);
   
   // Ref for the rotating container
   const showcaseRef = useRef<HTMLDivElement>(null);
@@ -179,8 +181,17 @@ function App() {
           onImageUpload={handleImageUpload}
           onBackImageUpload={handleBackImageUpload}
           onToggleShowcase={() => setShowcaseMode(!showcaseMode)}
+          onOpenJson={() => setIsJsonModalOpen(true)}
         />
       </aside>
+
+      {/* JSON Export Modal */}
+      <JsonModal 
+        isOpen={isJsonModalOpen} 
+        onClose={() => setIsJsonModalOpen(false)}
+        data={cardData}
+        settings={holoSettings}
+      />
 
     </div>
   );
